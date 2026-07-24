@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color-scheme: light dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* ragflow design tokens — default to dark theme so glow animations
+     render on a dark canvas as intended by the original site. */
+  --ragflow-color-primary: 0, 190, 180;
+  --ragflow-color-secondary: 178, 181, 183;
+
+  --ragflow-bg-standard: 22, 22, 24;
+  --ragflow-bg-surface: 33, 33, 35;
+
+  --ragflow-text-standard: 246, 246, 247;
+  --ragflow-text-secondary: 178, 181, 183;
+  --ragflow-text-disabled: 107, 114, 128;
+
+  --ragflow-border-standard: 63, 63, 70;
+  --ragflow-border-component: 55, 55, 60;
+
+  --ragflow-theme-black: 255, 255, 255;
+  --ragflow-theme-white: 22, 22, 24;
+
+  --ragflow-global-border-width: 1px;
+}
+
+/* Light theme override */
+:root[data-theme='light'] {
+  --ragflow-color-secondary: 117, 120, 122;
+
+  --ragflow-bg-standard: 255, 255, 255;
+  --ragflow-bg-surface: 249, 250, 251;
+
+  --ragflow-text-standard: 22, 22, 24;
+  --ragflow-text-secondary: 117, 120, 122;
+  --ragflow-text-disabled: 156, 163, 175;
+
+  --ragflow-border-standard: 229, 231, 235;
+  --ragflow-border-component: 209, 213, 219;
+
+  --ragflow-theme-black: 22, 22, 24;
+  --ragflow-theme-white: 255, 255, 255;
+}
+
+body {
+  margin: 0;
+}
