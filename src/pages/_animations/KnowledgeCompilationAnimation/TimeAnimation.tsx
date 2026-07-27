@@ -60,6 +60,8 @@ export default function TimeAnimation({
   const reduced = useReducedMotion();
   const lineDraw = duration * 0.4;
   const itemAppear = 0.4;
+  const panelFadeIn = 0.3;
+  const activated = reduced || beginRef !== "0s";
 
   return (
     <svg
@@ -92,86 +94,101 @@ export default function TimeAnimation({
         />
       )}
 
-      {/* "Time" label with status dot - lights up at beginRef */}
+      {/* Panel content - only renders when main flow activates */}
+      {activated && (
+      <g opacity={reduced ? 1 : 0}>
+        {!reduced && (
+          <animate
+            attributeName="opacity"
+            values="0; 1"
+            dur={`${panelFadeIn}s`}
+            begin={beginRef}
+            fill="freeze"
+          />
+        )}
+
+        {/* Timeline line - draws from first bar downward */}
+        <line
+          x1={DOT_CX}
+          y1={LINE_Y1}
+          x2={DOT_CX}
+          y2={LINE_Y2}
+          stroke={accentColor}
+          strokeWidth={0.5}
+          pathLength={1}
+          strokeDasharray="1"
+          strokeDashoffset={reduced ? 0 : 1}
+        >
+          {!reduced && (
+            <animate
+              attributeName="stroke-dashoffset"
+              values="1; 0"
+              dur={`${lineDraw}s`}
+              begin={offsetBegin(beginRef, 0)}
+              fill="freeze"
+            />
+          )}
+        </line>
+
+        {/* Timeline items - dots + bars appear as the line reaches them */}
+        {TIMELINE_ITEMS.map((item, i) => {
+          const lineProgress = (item.dotCy - LINE_Y1) / (LINE_Y2 - LINE_Y1);
+          const delay = lineProgress * lineDraw;
+          return (
+            <g key={`timeline-${i}`}>
+              {/* Timeline dot (hollow circle) */}
+              <circle
+                cx={DOT_CX}
+                cy={item.dotCy}
+                r={reduced ? DOT_R : 0}
+                fill={backgroundColor}
+                stroke={accentColor}
+                strokeWidth={0.5}
+              >
+                {!reduced && (
+                  <animate
+                    attributeName="r"
+                    values={`0; ${DOT_R}`}
+                    dur={`${itemAppear}s`}
+                    begin={offsetBegin(beginRef, delay)}
+                    fill="freeze"
+                  />
+                )}
+              </circle>
+              {/* Content bar next to dot */}
+              <rect
+                x={BAR_X}
+                y={item.barY}
+                width={BAR_W}
+                height={BAR_H}
+                rx={1}
+                fill={accentColor}
+                fillOpacity={reduced ? BAR_FILL_OPACITY : 0}
+              >
+                {!reduced && (
+                  <animate
+                    attributeName="fill-opacity"
+                    values={`0; ${BAR_FILL_OPACITY}`}
+                    dur={`${itemAppear}s`}
+                    begin={offsetBegin(beginRef, delay)}
+                    fill="freeze"
+                  />
+                )}
+              </rect>
+            </g>
+          );
+        })}
+      </g>
+      )}
+
+      {/* "Time" label with status dot - always visible, lights up at beginRef */}
       <SvgStatusDotLabel
         x={13}
         y={15}
         label="Time line"
         activeColor={accentColor}
-        beginRef={beginRef}
+        beginRef={activated ? beginRef : "indefinite"}
       />
-
-      {/* Timeline line - draws from first bar downward */}
-      <line
-        x1={DOT_CX}
-        y1={LINE_Y1}
-        x2={DOT_CX}
-        y2={LINE_Y2}
-        stroke={accentColor}
-        strokeWidth={0.5}
-        pathLength={1}
-        strokeDasharray="1"
-        strokeDashoffset={reduced ? 0 : 1}
-      >
-        {!reduced && (
-          <animate
-            attributeName="stroke-dashoffset"
-            values="1; 0"
-            dur={`${lineDraw}s`}
-            begin={offsetBegin(beginRef, 0)}
-            fill="freeze"
-          />
-        )}
-      </line>
-
-      {/* Timeline items - dots + bars appear as the line reaches them */}
-      {TIMELINE_ITEMS.map((item, i) => {
-        const lineProgress = (item.dotCy - LINE_Y1) / (LINE_Y2 - LINE_Y1);
-        const delay = lineProgress * lineDraw;
-        return (
-          <g key={`timeline-${i}`}>
-            {/* Timeline dot (hollow circle) */}
-            <circle
-              cx={DOT_CX}
-              cy={item.dotCy}
-              r={reduced ? DOT_R : 0}
-              fill={backgroundColor}
-              stroke={accentColor}
-              strokeWidth={0.5}
-            >
-              {!reduced && (
-                <animate
-                  attributeName="r"
-                  values={`0; ${DOT_R}`}
-                  dur={`${itemAppear}s`}
-                  begin={offsetBegin(beginRef, delay)}
-                  fill="freeze"
-                />
-              )}
-            </circle>
-            {/* Content bar next to dot */}
-            <rect
-              x={BAR_X}
-              y={item.barY}
-              width={BAR_W}
-              height={BAR_H}
-              rx={1}
-              fill={accentColor}
-              fillOpacity={reduced ? BAR_FILL_OPACITY : 0}
-            >
-              {!reduced && (
-                <animate
-                  attributeName="fill-opacity"
-                  values={`0; ${BAR_FILL_OPACITY}`}
-                  dur={`${itemAppear}s`}
-                  begin={offsetBegin(beginRef, delay)}
-                  fill="freeze"
-                />
-              )}
-            </rect>
-          </g>
-        );
-      })}
     </svg>
   );
 }

@@ -11,9 +11,6 @@ const HEX_PATH =
 const SPARKLE_PATH =
   "M1119.74 150.867C1119.83 150.591 1120.22 150.591 1120.31 150.867L1121.22 153.636C1121.25 153.726 1121.32 153.797 1121.41 153.827L1124.18 154.738C1124.45 154.828 1124.45 155.217 1124.18 155.308L1121.41 156.218C1121.32 156.248 1121.25 156.319 1121.22 156.41L1120.31 159.179C1120.22 159.454 1119.83 159.454 1119.74 159.179L1118.83 156.41C1118.8 156.319 1118.73 156.248 1118.64 156.218L1115.87 155.308C1115.59 155.217 1115.59 154.828 1115.87 154.738L1118.64 153.827C1118.73 153.797 1118.8 153.726 1118.83 153.636L1119.74 150.867Z";
 
-const CONNECTOR_PATH =
-  "M966 296H1058.06C1064.69 296 1070.06 290.627 1070.06 284V171C1070.06 164.373 1075.43 159 1082.06 159H1085";
-
 interface Props {
   className?: string;
   /** SMIL begin reference - highlight fires when this triggers (default: "0s") */
@@ -30,10 +27,11 @@ export default function OutputIcon({ className, beginRef = "0s" }: Props) {
   const gradHex = `${id}-hex`;
   const gradSparkle = `${id}-sparkle`;
   const gradLine = `${id}-line`;
+  const activated = reduced || beginRef !== "0s";
 
   return (
     <g className={className} opacity={reduced ? 1 : 0.3}>
-      {!reduced && (
+      {!reduced && activated && (
         <animate
           attributeName="opacity"
           values="0.3;1;1;0.3"
@@ -102,14 +100,6 @@ export default function OutputIcon({ className, beginRef = "0s" }: Props) {
           <stop offset={1} stopColor="#00BEB4" stopOpacity={0} />
         </linearGradient>
       </defs>
-
-      {/* KB -> output connector */}
-      {/* <path
-        d={CONNECTOR_PATH}
-        stroke={`url(#${gradLine})`}
-        strokeOpacity={0.5}
-        fill="none"
-      /> */}
 
       {/* Blurred glow background */}
       <g filter={`url(#${blurId})`}>

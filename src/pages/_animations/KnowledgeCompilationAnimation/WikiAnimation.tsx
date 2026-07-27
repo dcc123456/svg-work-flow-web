@@ -74,6 +74,8 @@ export default function WikiAnimation({
   const reduced = useReducedMotion();
   const stagger = duration * 0.6;
   const barAppear = 0.3;
+  const panelFadeIn = 0.3;
+  const activated = reduced || beginRef !== "0s";
 
   return (
     <svg
@@ -106,14 +108,18 @@ export default function WikiAnimation({
         />
       )}
 
-      {/* "Wiki" label with status dot - lights up at beginRef */}
-      <SvgStatusDotLabel
-        x={13}
-        y={15}
-        label="Wiki"
-        activeColor={accentColor}
-        beginRef={beginRef}
-      />
+      {/* Panel content - only renders when main flow activates */}
+      {activated && (
+      <g opacity={reduced ? 1 : 0}>
+        {!reduced && (
+          <animate
+            attributeName="opacity"
+            values="0; 1"
+            dur={`${panelFadeIn}s`}
+            begin={beginRef}
+            fill="freeze"
+          />
+        )}
 
       {/* Content bars - progressive fade-in top to bottom after beginRef */}
       {CONTENT_BARS.map((bar, i) => {
@@ -143,6 +149,17 @@ export default function WikiAnimation({
           </rect>
         );
       })}
+      </g>
+      )}
+
+      {/* "Wiki" label with status dot - always visible, lights up at beginRef */}
+      <SvgStatusDotLabel
+        x={13}
+        y={15}
+        label="Wiki"
+        activeColor={accentColor}
+        beginRef={activated ? beginRef : "indefinite"}
+      />
     </svg>
   );
 }

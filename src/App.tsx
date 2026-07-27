@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import KnowledgeCompilationAnimation from "@site/src/pages/_animations/KnowledgeCompilationAnimation";
 import IndexFeatureEtlAnimation from "@site/src/pages/_animations/IndexFeatureEtlAnimation";
 import IndexFeatureHybridSearchAnimation from "@site/src/pages/_animations/IndexFeatureHybridSearchAnimation";
@@ -7,6 +7,15 @@ import IndexHeroBgAnimation from "@site/src/pages/_animations/IndexHeroBgAnimati
 import IndexSolutionEquityInvestmentResearchAnimation from "@site/src/pages/_animations/IndexSolutionEquityInvestmentResearchAnimation";
 import IndexSolutionLegalPrecedentAnalysisAnimation from "@site/src/pages/_animations/IndexSolutionLegalPrecedentAnalysisAnimation";
 import IndexSolutionManufacturingMaintenanceSupportAnimation from "@site/src/pages/_animations/IndexSolutionManufacturingMaintenanceSupportAnimation";
+import RelationAnimation from "@site/src/pages/_animations/Relation";
+import ThreadsBackground from "@site/src/components/ThreadsBackground";
+
+// ragflow primary color (0, 190, 180) normalized to 0..1 for the shader.
+const PRIMARY_COLOR: [number, number, number] = [0, 0.745, 0.706];
+
+// Shares the left-edge mode with the ThreadsShowcase rendered through the
+// ANIMATIONS array (which only accepts HTMLAttributes, not custom props).
+const FixedLeftEdgeContext = createContext(true);
 
 type Theme = "dark" | "light";
 
@@ -25,11 +34,11 @@ const ANIMATIONS: Array<{
     Component: KnowledgeCompilationAnimation,
   },
   {
-    title: "IndexHeroBgAnimation",
-    hint: "Hero background",
-    height: "h-72",
+    title: "RelationAnimation",
+    hint: "Relation (5 icon blocks + animated connectors)",
+    height: "h-80",
     width: "w-1/2",
-    Component: IndexHeroBgAnimation,
+    Component: RelationAnimation,
   },
   {
     title: "IndexFeatureEtlAnimation",
@@ -52,6 +61,7 @@ const ANIMATIONS: Array<{
     width: "w-1/2",
     Component: IndexFeatureUnifiedAgentAnimation,
   },
+
   {
     title: "IndexSolutionEquityInvestmentResearchAnimation",
     hint: "Equity investment research",
@@ -77,58 +87,81 @@ const ANIMATIONS: Array<{
 
 function App() {
   const [theme, setTheme] = useState<Theme>("dark");
+  const [fixedLeftEdge, setFixedLeftEdge] = useState(true);
 
   return (
-    <div
-      data-theme={theme}
-      className="min-h-screen bg-[rgb(var(--ragflow-bg-standard))] text-[rgb(var(--ragflow-text-standard))] transition-colors"
-    >
-      <header className="border-b border-[rgb(var(--ragflow-border-standard))] px-8 py-6 flex items-center justify-between sticky top-0 backdrop-blur bg-[rgb(var(--ragflow-bg-standard)/0.8)] z-10">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[rgb(var(--ragflow-text-standard))]">
-            Ragflow SVG Animations
-          </h1>
-          <p className="text-sm text-[rgb(var(--ragflow-text-secondary))] mt-1">
-            Test harness for{" "}
-            <code className="px-1.5 py-0.5 rounded bg-[rgb(var(--ragflow-bg-surface))] font-mono text-xs">
-              _animations/*
-            </code>{" "}
-            · {ANIMATIONS.length} components
-          </p>
+    <FixedLeftEdgeContext.Provider value={fixedLeftEdge}>
+      <div
+        data-theme={theme}
+        className="min-h-screen text-[rgb(var(--ragflow-text-standard))] transition-colors"
+      >
+        {/* Fixed page background: base color + flowing WebGL threads. */}
+        <div className="fixed inset-0 -z-10 bg-[rgb(var(--ragflow-bg-standard))]">
+          <ThreadsBackground
+            color={PRIMARY_COLOR}
+            amplitude={0.8}
+            distance={0}
+            fixedLeftEdge={fixedLeftEdge}
+            className="absolute inset-0 size-full opacity-70"
+          />
         </div>
-        <button
-          type="button"
-          onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-          className="px-4 py-2 rounded-lg border border-[rgb(var(--ragflow-border-component))] bg-[rgb(var(--ragflow-bg-surface))] text-sm font-medium hover:opacity-80 transition-opacity"
-        >
-          Theme: {theme}
-        </button>
-      </header>
 
-      <main className="px-8 py-8 flex flex-col gap-10 max-w-[1400px] mx-auto">
-        {ANIMATIONS.map(({ title, hint, height, width, Component }) => (
-          <section key={title}>
-            <div className="flex items-baseline gap-3 mb-3">
-              <h2 className="text-lg font-semibold text-[rgb(var(--ragflow-text-standard))]">
-                {title}
-              </h2>
-              <span className="text-xs text-[rgb(var(--ragflow-text-secondary))]">
-                {hint}
-              </span>
-            </div>
-            <div
-              className={`relative ${width} ${height} rounded-xl overflow-hidden border border-[rgb(var(--ragflow-border-component))] bg-[rgb(var(--ragflow-bg-surface))]`}
+        <header className="border-b border-[rgb(var(--ragflow-border-standard))] px-8 py-6 flex items-center justify-between sticky top-0 backdrop-blur bg-[rgb(var(--ragflow-bg-standard)/0.8)] z-10">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[rgb(var(--ragflow-text-standard))]">
+              Ragflow SVG Animations
+            </h1>
+            <p className="text-sm text-[rgb(var(--ragflow-text-secondary))] mt-1">
+              Test harness for{" "}
+              <code className="px-1.5 py-0.5 rounded bg-[rgb(var(--ragflow-bg-surface))] font-mono text-xs">
+                _animations/*
+              </code>{" "}
+              · {ANIMATIONS.length} components
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setFixedLeftEdge((v) => !v)}
+              className="px-4 py-2 rounded-lg border border-[rgb(var(--ragflow-border-component))] bg-[rgb(var(--ragflow-bg-surface))] text-sm font-medium hover:opacity-80 transition-opacity"
             >
-              <Component className="absolute inset-0 size-full" />
-            </div>
-          </section>
-        ))}
-      </main>
+              Left edge: {fixedLeftEdge ? "fixed" : "flowing"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              className="px-4 py-2 rounded-lg border border-[rgb(var(--ragflow-border-component))] bg-[rgb(var(--ragflow-bg-surface))] text-sm font-medium hover:opacity-80 transition-opacity"
+            >
+              Theme: {theme}
+            </button>
+          </div>
+        </header>
 
-      <footer className="px-8 py-6 text-center text-xs text-[rgb(var(--ragflow-text-secondary))] border-t border-[rgb(var(--ragflow-border-standard))]">
-        Vite + React + Tailwind v4 · ragflow animation testbed
-      </footer>
-    </div>
+        <main className="px-8 py-8 flex flex-col gap-10 max-w-[1400px] mx-auto">
+          {ANIMATIONS.map(({ title, hint, height, width, Component }) => (
+            <section key={title}>
+              <div className="flex items-baseline gap-3 mb-3">
+                <h2 className="text-lg font-semibold text-[rgb(var(--ragflow-text-standard))]">
+                  {title}
+                </h2>
+                <span className="text-xs text-[rgb(var(--ragflow-text-secondary))]">
+                  {hint}
+                </span>
+              </div>
+              <div
+                className={`relative ${width} ${height} rounded-xl overflow-hidden border border-[rgb(var(--ragflow-border-component))] bg-[rgb(var(--ragflow-bg-surface))]`}
+              >
+                <Component className="absolute inset-0 size-full" />
+              </div>
+            </section>
+          ))}
+        </main>
+
+        <footer className="px-8 py-6 text-center text-xs text-[rgb(var(--ragflow-text-secondary))] border-t border-[rgb(var(--ragflow-border-standard))]">
+          Vite + React + Tailwind v4 · ragflow animation testbed
+        </footer>
+      </div>
+    </FixedLeftEdgeContext.Provider>
   );
 }
 

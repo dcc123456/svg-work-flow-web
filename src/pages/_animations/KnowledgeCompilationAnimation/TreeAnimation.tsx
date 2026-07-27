@@ -126,6 +126,8 @@ export default function TreeAnimation({
   const barDelay = duration * 0.6;
   const barStagger = duration * 0.2;
   const pulseBegin = offsetBegin(beginRef, duration + 0.3);
+  const panelFadeIn = 0.3;
+  const activated = reduced || beginRef !== "0s";
 
   return (
     <svg
@@ -162,14 +164,18 @@ export default function TreeAnimation({
         />
       )}
 
-      {/* "Tree" label with status dot - lights up at beginRef */}
-      <SvgStatusDotLabel
-        x={11}
-        y={13}
-        label="Tree"
-        activeColor={accentColor}
-        beginRef={beginRef}
-      />
+      {/* Panel content - only renders when main flow activates */}
+      {activated && (
+      <g opacity={reduced ? 1 : 0}>
+        {!reduced && (
+          <animate
+            attributeName="opacity"
+            values="0; 1"
+            dur={`${panelFadeIn}s`}
+            begin={beginRef}
+            fill="freeze"
+          />
+        )}
 
       {/* Connectors - draw progressively after their parent node appears */}
       <g
@@ -378,6 +384,17 @@ export default function TreeAnimation({
           </rect>
         );
       })}
+      </g>
+      )}
+
+      {/* "Tree" label with status dot - always visible, lights up at beginRef */}
+      <SvgStatusDotLabel
+        x={11}
+        y={13}
+        label="Tree"
+        activeColor={accentColor}
+        beginRef={activated ? beginRef : "indefinite"}
+      />
     </svg>
   );
 }
