@@ -1,5 +1,7 @@
 import { createContext, useContext, useState } from "react";
+import BrainAnimation from "@site/src/components/BrainAnimation";
 import KnowledgeCompilationAnimation from "@site/src/pages/_animations/KnowledgeCompilationAnimation";
+import HowAnimation from "@site/src/pages/_animations/HowAnimation";
 import IndexFeatureEtlAnimation from "@site/src/pages/_animations/IndexFeatureEtlAnimation";
 import IndexFeatureHybridSearchAnimation from "@site/src/pages/_animations/IndexFeatureHybridSearchAnimation";
 import IndexFeatureUnifiedAgentAnimation from "@site/src/pages/_animations/IndexFeatureUnifiedAgentAnimation";
@@ -27,6 +29,13 @@ const ANIMATIONS: Array<{
   Component: React.ComponentType<React.HTMLAttributes<HTMLDivElement>>;
 }> = [
   {
+    title: "BrainAnimation",
+    hint: "CSS 3D rotating cube + 3 stacked cubes with compress/bounce",
+    height: "h-96",
+    width: "w-1/2",
+    Component: BrainAnimation,
+  },
+  {
     title: "KnowledgeCompilationAnimation",
     hint: "Source icons -> hub -> branches -> output",
     height: "h-80",
@@ -39,6 +48,13 @@ const ANIMATIONS: Array<{
     height: "h-80",
     width: "w-1/2",
     Component: RelationAnimation,
+  },
+  {
+    title: "HowAnimation",
+    hint: "Document -> Page/Agent/Mind/Tree/Data -> Index -> AI agents (left-to-right flow)",
+    height: "h-80",
+    width: "w-full",
+    Component: HowAnimation,
   },
   {
     title: "IndexFeatureEtlAnimation",
