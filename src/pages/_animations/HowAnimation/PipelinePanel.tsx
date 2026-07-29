@@ -35,8 +35,8 @@ interface Props {
   icon: PanelIcon;
   /** SMIL begin reference - panel highlight fires when dots arrive. */
   beginRef?: string;
-  /** Highlight duration in seconds (default: 1.5). */
-  highlightDuration?: number;
+  /** SMIL begin reference for the fade-out at flow end (default: undefined). */
+  flowEndRef?: string;
 }
 
 // Each glyph is rendered from a standalone SVG asset in src/assets/svg/.
@@ -75,7 +75,7 @@ export default function PipelinePanel({
   name,
   icon,
   beginRef = "0s",
-  highlightDuration = 1.5,
+  flowEndRef,
 }: Props) {
   const rawId = useId();
   const id = rawId.replace(/:/g, "");
@@ -100,10 +100,21 @@ export default function PipelinePanel({
       {!reduced && activated && (
         <animate
           attributeName="opacity"
-          values="0.3;1;1;0.3"
-          keyTimes="0;0.2;0.85;1"
-          dur={`${highlightDuration + 1}s`}
+          values="0.3;1"
+          keyTimes="0;1"
+          dur="0.5s"
           begin={beginRef}
+          repeatCount="1"
+          fill="freeze"
+        />
+      )}
+      {!reduced && activated && flowEndRef && (
+        <animate
+          attributeName="opacity"
+          values="1;0.3"
+          keyTimes="0;1"
+          dur="1s"
+          begin={flowEndRef}
           repeatCount="1"
           fill="freeze"
         />
@@ -200,18 +211,29 @@ export default function PipelinePanel({
         {name}
       </text>
 
-      {/* Highlight glow border that pulses on when activated */}
+      {/* Highlight glow border that fades in when activated, fades out at flow end */}
       {!reduced && activated && (
         <g filter={`url(#${filterGlow})`} opacity={0}>
           <animate
             attributeName="opacity"
-            values="0;0.9;0.9;0"
-            keyTimes="0;0.2;0.85;1"
-            dur={`${highlightDuration + 1}s`}
+            values="0;0.9"
+            keyTimes="0;1"
+            dur="0.5s"
             begin={beginRef}
             repeatCount="1"
             fill="freeze"
           />
+          {flowEndRef && (
+            <animate
+              attributeName="opacity"
+              values="0.9;0"
+              keyTimes="0;1"
+              dur="1s"
+              begin={flowEndRef}
+              repeatCount="1"
+              fill="freeze"
+            />
+          )}
           <rect
             x={INNER_X}
             y={y + 2}

@@ -20,11 +20,13 @@ const SPARKLE_PATH =
 interface Props {
   /** SMIL begin reference - highlight fires when the final dot arrives (default: "0s"). */
   beginRef?: string;
+  /** SMIL begin reference for the fade-out at flow end (default: undefined). */
+  flowEndRef?: string;
 }
 
 // Right-side output target: a rounded card with hexagon logo + sparkle +
 // "AI agents" label. Dims initially, lights up when `beginRef` triggers.
-export default function OutputTarget({ beginRef = "0s" }: Props) {
+export default function OutputTarget({ beginRef = "0s", flowEndRef }: Props) {
   const rawId = useId();
   const id = rawId.replace(/:/g, "");
   const reduced = useReducedMotion();
@@ -34,18 +36,30 @@ export default function OutputTarget({ beginRef = "0s" }: Props) {
   const gradCard = `${id}OutCard`;
   const gradHex = `${id}OutHex`;
   const gradSparkle = `${id}OutSparkle`;
+  const gradNotActiveFill = `${id}OutNotActiveFill`;
 
   const activated = reduced || beginRef !== "0s";
 
   return (
-    <g opacity={reduced ? 1 : 0.3}>
+    <g>
       {!reduced && activated && (
         <animate
           attributeName="opacity"
-          values="0.3;1;1;0.3"
-          keyTimes="0;0.15;0.85;1"
-          dur="3s"
+          values="0.3;1"
+          keyTimes="0;1"
+          dur="0.5s"
           begin={beginRef}
+          repeatCount="1"
+          fill="freeze"
+        />
+      )}
+      {!reduced && activated && flowEndRef && (
+        <animate
+          attributeName="opacity"
+          values="1;0.3"
+          keyTimes="0;1"
+          dur="1s"
+          begin={flowEndRef}
           repeatCount="1"
           fill="freeze"
         />
@@ -82,8 +96,8 @@ export default function OutputTarget({ beginRef = "0s" }: Props) {
           y2={205}
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#01BEB3" />
-          <stop offset={1} stopColor="#01C48D" />
+          <stop stopColor="#B9F9F5" />
+          <stop offset={1} stopColor="#629794" />
         </linearGradient>
         <linearGradient
           id={gradSparkle}
@@ -96,10 +110,15 @@ export default function OutputTarget({ beginRef = "0s" }: Props) {
           <stop stopColor="#01BEB3" />
           <stop offset={1} stopColor="#01C48D" />
         </linearGradient>
+        <linearGradient id={gradNotActiveFill} x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="rgba(33, 33, 35, 1)" />
+          <stop offset={0.2} stopColor="rgba(33, 33, 35, 1)" />
+          <stop offset="1" stopColor="rgba(33, 33, 35, 1)" />
+        </linearGradient>
       </defs>
 
       {/* Blurred glow background */}
-      <g filter={`url(#${filterBgGlow})`}>
+      {/* <g>
         <rect
           x={CARD_X}
           y={CARD_Y}
@@ -109,18 +128,18 @@ export default function OutputTarget({ beginRef = "0s" }: Props) {
           fill={`url(#${gradCard})`}
           fillOpacity={0.5}
         />
-      </g>
+      </g> */}
 
       {/* Card background (semi-transparent surface) */}
-      <rect
+      {/* <rect
         x={CARD_X}
         y={CARD_Y}
         width={CARD_W}
         height={CARD_H}
         rx={CARD_RX}
-        fill="white"
-        fillOpacity={0.05}
-      />
+        fill={`url(#${gradNotActiveFill})`}
+        fillOpacity={1}
+      /> */}
 
       {/* Card border */}
       <rect
@@ -130,19 +149,32 @@ export default function OutputTarget({ beginRef = "0s" }: Props) {
         height={CARD_H}
         rx={CARD_RX}
         fill="none"
-        stroke={`url(#${gradCard})`}
+        stroke={`rgba(107, 114, 128, 1.0)`}
         strokeOpacity={0.4}
         strokeWidth={0.5}
       />
+      <g transform="translate(-295, -57) scale(1.3)">
+        {/* Hexagon icon */}
+        <path d={HEX_PATH} fill={`url(#${gradHex})`} />
 
-      {/* Hexagon icon */}
-      <path d={HEX_PATH} fill={`url(#${gradHex})`} />
-
-      {/* Sparkle accent */}
-      <path d={SPARKLE_PATH} fill={`url(#${gradSparkle})`} />
+        {/* Sparkle accent */}
+        <g>
+          <path d={SPARKLE_PATH} fill={`url(#${gradSparkle})`} />
+          <animateTransform
+            attributeName="transform"
+            values="0 980 187;360 980 187"
+            type="rotate"
+            keyTimes="0;1"
+            dur="1s"
+            begin={beginRef}
+            repeatCount="1"
+            fill="freeze"
+          />
+        </g>
+      </g>
 
       {/* Label */}
-      <text
+      {/* <text
         x={CARD_X + CARD_W / 2}
         y={CARD_Y + CARD_H + 22}
         fill="#B2B5B7"
@@ -151,20 +183,31 @@ export default function OutputTarget({ beginRef = "0s" }: Props) {
         textAnchor="middle"
       >
         AI agents
-      </text>
+      </text> */}
 
-      {/* Highlight glow ring */}
+      {/* Highlight glow ring - fades in when flow arrives, fades out at flow end */}
       {!reduced && activated && (
         <g filter={`url(#${filterGlow})`} opacity={0}>
           <animate
             attributeName="opacity"
-            values="0;0.9;0.9;0"
-            keyTimes="0;0.15;0.85;1"
-            dur="3s"
+            values="0;0.9"
+            keyTimes="0;1"
+            dur="0.5s"
             begin={beginRef}
             repeatCount="1"
             fill="freeze"
           />
+          {flowEndRef && (
+            <animate
+              attributeName="opacity"
+              values="0.9;0"
+              keyTimes="0;1"
+              dur="1s"
+              begin={flowEndRef}
+              repeatCount="1"
+              fill="freeze"
+            />
+          )}
           <rect
             x={CARD_X}
             y={CARD_Y}

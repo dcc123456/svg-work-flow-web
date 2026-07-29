@@ -8,7 +8,7 @@ import DocumentationIcon from "@site/src/assets/svg/how/documentation.svg?react"
 
 // --- Geometry (from demo.svg coordinates) ---
 const CONTAINER = { x: -10, y: -10, w: 240, h: 256, rx: 4 };
-const BG_RECT = { x: 0, y: 0, w: 216, h: 236, rx: 4 };
+const BG_RECT = { x: 5, y: -15, w: 206, h: 256, rx: 8, ry: 8 };
 
 interface ButtonDef {
   name: string;
@@ -111,6 +111,7 @@ function ParserData({ begin = "0s", className }: ParserDataProps) {
   const gradContainer = `${uid}PdContainer`;
   const gradBorder = `${uid}PdBorder`;
   const gradIcon = `${uid}PdIcon`;
+  const notActiveGradIcon = `${uid}PdNotActiveIcon`;
   const gradText = `${uid}PdText`;
   const gradArrow = `${uid}PdArrow`;
 
@@ -141,6 +142,12 @@ function ParserData({ begin = "0s", className }: ParserDataProps) {
         <linearGradient id={gradBorder} x1="0" y1="1" x2="0" y2="0">
           <stop stopColor="#B9F9F5" />
           <stop offset={1} stopColor="#629794" />
+        </linearGradient>
+
+        <linearGradient id={notActiveGradIcon} x1="0" y1="1" x2="0" y2="0">
+          <stop stopColor="rgba(178, 181, 183, 1)" />
+          <stop offset={0.2} stopColor="rgba(178, 181, 183, 1)" />
+          <stop offset="1" stopColor="rgba(178, 181, 183, 1)" />
         </linearGradient>
 
         <linearGradient id={gradIcon} x1="0" y1="1" x2="0" y2="0">
@@ -181,7 +188,7 @@ function ParserData({ begin = "0s", className }: ParserDataProps) {
           height={CONTAINER.h}
           rx={CONTAINER.rx}
           fill={`url(#${gradContainer})`}
-          fillOpacity={0.6}
+          fillOpacity={0}
           opacity={0.3}
         >
           {!shouldReduceMotion && (
@@ -206,7 +213,12 @@ function ParserData({ begin = "0s", className }: ParserDataProps) {
         width={BG_RECT.w}
         height={BG_RECT.h}
         rx={BG_RECT.rx}
+        ry={BG_RECT.ry}
         fill="#161618"
+        fillOpacity={0}
+        stroke="#00BEB4"
+        strokeOpacity={0.6}
+        strokeDasharray="6 6"
       />
 
       {/* Buttons - always visible, icons/text dim then highlight sequentially */}
@@ -235,29 +247,19 @@ function ParserData({ begin = "0s", className }: ParserDataProps) {
               strokeWidth={0.3}
             />
             {/* Icon + text: dim initially, brighten when highlighted */}
-            <g opacity={0.3}>
-              {!shouldReduceMotion && (
-                <animate
-                  attributeName="opacity"
-                  values="0.3; 1"
-                  dur={`${BUTTON_FADE_DURATION}s`}
-                  begin={btnBegin}
-                  repeatCount="1"
-                  fill="freeze"
-                />
-              )}
+            <g opacity={1}>
               <btn.Icon
                 x={btn.iconX}
                 y={btn.iconY}
                 width={btn.iconW}
                 height={btn.iconH}
                 overflow="visible"
-                fill={`url(#${gradIcon})`}
+                fill={`url(#${notActiveGradIcon})`}
               />
               <text
                 x={BTN_X + BTN_W / 2 - 24}
                 y={btn.y + 25}
-                fill={`url(#${gradText})`}
+                fill={`url(#${notActiveGradIcon})`}
                 fontSize={12}
                 fontWeight={600}
                 fontFamily="system-ui, -apple-system, sans-serif"
