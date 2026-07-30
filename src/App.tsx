@@ -9,6 +9,7 @@ import IndexHeroBgAnimation from "@site/src/pages/_animations/IndexHeroBgAnimati
 import IndexSolutionEquityInvestmentResearchAnimation from "@site/src/pages/_animations/IndexSolutionEquityInvestmentResearchAnimation";
 import IndexSolutionLegalPrecedentAnalysisAnimation from "@site/src/pages/_animations/IndexSolutionLegalPrecedentAnalysisAnimation";
 import IndexSolutionManufacturingMaintenanceSupportAnimation from "@site/src/pages/_animations/IndexSolutionManufacturingMaintenanceSupportAnimation";
+import HomepageRightAnimation from "@site/src/pages/_animations/HomepageRight";
 import RelationAnimation from "@site/src/pages/_animations/Relation";
 import ThreadsBackground from "@site/src/components/ThreadsBackground";
 
@@ -48,6 +49,13 @@ const ANIMATIONS: Array<{
     height: "h-80",
     width: "w-1/2",
     Component: RelationAnimation,
+  },
+  {
+    title: "HomepageRightAnimation",
+    hint: "4 circle nodes (circle -> icon -> dot -> polyline -> label) + 2 orbiting rings with traveling dots",
+    height: "h-80",
+    width: "w-full",
+    Component: HomepageRightAnimation,
   },
   {
     title: "HowAnimation",
